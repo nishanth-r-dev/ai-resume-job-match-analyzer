@@ -114,6 +114,17 @@ button{font-family:inherit;cursor:pointer}
 .trend .bar{flex:1;min-width:14px;background:linear-gradient(180deg,var(--accent2),var(--accent));border-radius:7px 7px 3px 3px;position:relative}
 .trend .bar span{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:var(--muted)}
 
+  $("jobGrid").querySelectorAll("[data-improve]").forEach(function(b){
+    b.addEventListener("click", function(){ openEditor(Number(b.getAttribute("data-improve"))); });
+  });
+  $("jobGrid").querySelectorAll("[data-apply]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var job=SAMPLE_JOBS[Number(b.getAttribute("data-apply"))];
+      markApplied(job, jobMatch(job).pct);
+    });
+  });
+}
+
 /* ---------- Analyzer ---------- */
 .analyzer-grid{grid-template-columns:1fr 1fr}
 textarea{width:100%;min-height:290px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
@@ -122,6 +133,13 @@ textarea:focus{outline:2px solid #bfdbfe;border-color:var(--accent)}
 .ta-label span{font-weight:500;color:var(--muted);font-size:12.5px}
 .actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px;align-items:center}
 .actions .btn-primary{width:auto;padding-left:32px;padding-right:32px}
+.upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.upload-btn{display:inline-flex;align-items:center;gap:7px;background:#eff6ff;color:var(--accent);border:1.5px dashed #93c5fd;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;cursor:pointer}
+.upload-btn:hover{background:#dbeafe}
+.file-status{font-size:12.5px;color:var(--muted);line-height:1.5;flex:1;min-width:160px}
+.file-status.err{color:var(--bad)}
+.file-status.ok{color:var(--ok);font-weight:600}
+textarea.dragover{outline:2px dashed var(--accent);outline-offset:2px;background:#eff6ff}
 #status{margin-top:14px;color:var(--muted);line-height:1.6;min-height:24px;font-size:14.5px}
 #status.err{color:var(--bad)}
 #result{margin-top:18px;display:none}
@@ -167,6 +185,29 @@ code{background:var(--soft);border:1px solid var(--line);padding:2px 7px;border-
 .profile-head .face{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:900;font-size:25px}
 .profile-head h3{margin:0 0 4px;font-size:23px}
 .profile-head p{margin:0;color:var(--muted);line-height:1.6}
+
+/* ---------- Tracker / Alerts / Editor ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.form-grid label{font-weight:700;font-size:13.5px;display:block}
+.form-grid input,.form-grid select,.status-sel{width:100%;margin-top:7px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;background:#fff}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:0}
+.toggle-row b{display:block}.toggle-row span{color:var(--muted);font-size:13px;line-height:1.5}
+.switch{position:relative;width:52px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s;cursor:pointer}
+.switch i:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.switch input:checked+i{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.switch input:checked+i:before{transform:translateX(22px)}
+.note-box{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:11px;padding:11px 14px;font-size:13.5px;line-height:1.6;margin-top:14px}
+.notif-item{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+.notif-item:last-child{border-bottom:0}
+.notif-item.unread{background:#eff6ff;border-radius:10px;padding-left:10px;padding-right:10px}
+.notif-ico{width:38px;height:38px;border-radius:50%;background:#e0e7ff;display:grid;place-items:center;flex:0 0 auto}
+.status-sel{width:auto;margin-top:0;padding:8px 10px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:#e0e7ff;color:#3730a3}
+.badge.queued{background:#fef3c7;color:#92400e}
+.editor-ta{min-height:340px}
 footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;margin:0 auto;width:100%;line-height:1.65}
 
 @media(max-width:980px){
@@ -250,6 +291,8 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
       <button data-page="analyzer"><span class="ico">◎</span> Analyzer</button>
       <button data-page="history"><span class="ico">◷</span> History</button>
       <button data-page="jobs"><span class="ico">▤</span> Job Matches</button>
+      <button data-page="tracker"><span class="ico">✓</span> Application Tracker</button>
+      <button data-page="notifications"><span class="ico">🔔</span> Notifications <span class="badge" id="navNotifCount" style="margin-left:auto">0</span></button>
       <button data-page="how"><span class="ico">⬡</span> How It Works</button>
       <button data-page="profile"><span class="ico">◉</span> Profile</button>
       <button id="logoutBtn"><span class="ico">⏻</span> Logout</button>
@@ -269,7 +312,7 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
         <button class="bell" id="bellBtn" aria-label="Notifications">🔔<span class="count hidden" id="bellCount">0</span></button>
         <div class="bell-panel" id="bellPanel">
           <h4>Notifications</h4>
-          <div id="bellItems"></div>
+          <div id="bellItems"></div><button class="btn btn-ghost btn-small" id="bellViewAll" style="width:100%;margin-top:8px">View all notifications</button>
         </div>
       </div>
       <div class="avatar">
@@ -313,17 +356,27 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
       <div class="page" id="page-analyzer">
         <div class="page-head">
           <h3>Analyzer</h3>
-          <p>Paste your resume and the job description, then analyze. The live Python backend extracts skills, weights the text with TF-IDF and measures cosine similarity.</p>
+          <p>Upload your resume (.txt or .pdf) or paste it, add the job description, then analyze. The live Python backend extracts skills, weights the text with TF-IDF and measures cosine similarity.</p>
         </div>
         <div class="card">
           <div class="grid analyzer-grid">
             <div>
               <label class="ta-label" for="resumeText">Your resume <span id="resumeCount">0 words</span></label>
-              <textarea id="resumeText" placeholder="Paste your resume text here…"></textarea>
+              <textarea id="resumeText" placeholder="Paste your resume text here, or upload a .txt / .pdf file below…"></textarea>
+              <div class="upload-row">
+                <label class="upload-btn" for="resumeFile">⬆ Upload resume (.txt / .pdf)</label>
+                <input type="file" id="resumeFile" accept=".txt,.pdf,text/plain,application/pdf" class="hidden">
+                <span class="file-status" id="resumeFileStatus">.txt works best. PDF is read locally in your browser — if its text can't be extracted, paste the text instead. Your file is not uploaded to a server.</span>
+              </div>
             </div>
             <div>
               <label class="ta-label" for="jdText">Job description <span id="jdCount">0 words</span></label>
-              <textarea id="jdText" placeholder="Paste the job description here…"></textarea>
+              <textarea id="jdText" placeholder="Paste the job description here, or upload a .txt file below…"></textarea>
+              <div class="upload-row">
+                <label class="upload-btn" for="jdFile">⬆ Upload job description (.txt)</label>
+                <input type="file" id="jdFile" accept=".txt,text/plain" class="hidden">
+                <span class="file-status" id="jdFileStatus">Optional — or just paste the job description above.</span>
+              </div>
             </div>
           </div>
           <div class="actions">
@@ -357,7 +410,58 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
           <h3>Job Matches</h3>
           <p>Sample Chennai roles scored against Nishanth's skill profile, to show how matching works. These are <b>sample listings for demonstration</b>, not live job postings — always check the company's career page for real openings.</p>
         </div>
+        <div class="card" style="margin-bottom:18px">
+          <h4 class="sec" style="margin-top:0">Daily Job Watch</h4>
+          <p style="color:var(--muted);line-height:1.65;margin:6px 0 14px">Watch for Chennai roles matching your resume. On this static live site, <b>Run job watch now</b> checks the sample job list below and creates notifications + queued email alerts for matches at/above your minimum. It does not fetch live career pages or send real email — that needs a server mail/job service (the card project queues alerts the same honest way).</p>
+          <div class="toggle-row"><div><b>Daily Job Watch</b><span id="watchStatus">On · daily check ready</span></div><label class="switch"><input type="checkbox" id="watchOn" checked><i></i></label></div>
+          <div class="form-grid" style="margin-top:14px">
+            <label>Target roles<input id="watchRoles" value="React, Frontend, Full Stack, Java"></label>
+            <label>Location<input id="watchLocation" value="Chennai"></label>
+            <label>Minimum match %<input id="watchMin" type="number" min="0" max="100" value="70"></label>
+          </div>
+          <div class="actions"><button class="btn btn-primary btn-small" id="watchSaveBtn">Save job watch</button><button class="btn btn-ghost btn-small" id="watchRunBtn">▶ Run job watch now</button><span id="watchMsg" style="color:var(--muted);font-size:13.5px"></span></div>
+          <p style="color:var(--muted);font-size:13px;line-height:1.6" id="watchMeta">Last run: never · Next run: tomorrow 8:00 AM IST (when server scheduling is connected)</p>
+        </div>
         <div class="grid jobs" id="jobGrid"></div>
+        <div class="card mt" id="editorCard" style="display:none">
+          <h4 class="sec" style="margin-top:0" id="editorTitle">Improve match &amp; edit resume</h4>
+          <p style="color:var(--muted);line-height:1.65" id="editorMeta"></p>
+          <div class="metrics"><div class="metric">Live local score<b id="editorScore">—</b></div><div class="metric">Gap to 100%<b id="editorGap">—</b></div><div class="metric">Missing skills<b id="editorMissingCount">—</b></div></div>
+          <h4 class="sec">Missing skills — tap to insert an honest line</h4>
+          <div id="editorMissing"></div>
+          <p style="color:var(--muted);font-size:13.5px;line-height:1.6">Only insert a skill if you genuinely have it. If not, learn it first — never fake a skill for ATS.</p>
+          <label class="ta-label" for="editorText">Tailored resume <span id="editorCount">0 words</span></label>
+          <textarea class="editor-ta" id="editorText"></textarea>
+          <div class="actions">
+            <button class="btn btn-primary btn-small" id="editorRescoreBtn">Re-score with live backend</button>
+            <button class="btn btn-ghost btn-small" id="editorSaveBtn">Save tailored copy</button>
+            <button class="btn btn-ghost btn-small" id="editorTxtBtn">Download .txt</button>
+            <button class="btn btn-ghost btn-small" id="editorPdfBtn">Download PDF (print)</button>
+            <button class="btn btn-ghost btn-small" id="editorApplyBtn">Mark as applied</button>
+          </div>
+          <div id="editorMsg" style="color:var(--muted);font-size:14px;line-height:1.6;margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Application Tracker -->
+      <div class="page" id="page-tracker">
+        <div class="page-head"><h3>Application Tracker</h3><p>Your own proof record of jobs you applied to — company, role, date, match % of the resume you sent, and status. Companies don't show their ATS score; this tracker is your receipt. Saved in this browser.</p></div>
+        <div class="grid stats" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+          <div class="card stat"><div class="label">Total applied</div><div class="value" id="trkTotal">0</div><div class="hint">Applications tracked</div></div>
+          <div class="card stat"><div class="label">Shortlisted</div><div class="value" id="trkShort">0</div><div class="hint">Moved forward</div></div>
+          <div class="card stat"><div class="label">Interviews</div><div class="value" id="trkInterview">0</div><div class="hint">Interview stage</div></div>
+          <div class="card stat"><div class="label">Offers</div><div class="value" id="trkOffer">0</div><div class="hint">Offers received</div></div>
+        </div>
+        <div class="card mt"><div id="trackerList"></div></div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="page" id="page-notifications">
+        <div class="page-head"><h3>Notifications</h3><p>Skill-gap alerts after every analysis, job-match recommendations, and email-alert updates — same as the card project. Saved in this browser.</p></div>
+        <div class="card">
+          <div class="actions" style="margin:0 0 10px"><button class="btn btn-ghost btn-small" id="markReadBtn">Mark all as read</button><button class="btn btn-danger btn-small" id="clearNotifBtn">Clear notifications</button></div>
+          <div id="notifList"></div>
+        </div>
       </div>
 
       <!-- How It Works -->
@@ -411,8 +515,10 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
           <h4 class="sec">Honest limits &amp; next steps</h4>
           <ul class="clean">
             <li>Classic NLP only — no trained ML model or LLM yet.</li>
-            <li>Demo login and history live in your browser, not a server database.</li>
-            <li>Next: PDF resume parsing, real accounts with a database, and semantic embeddings for deeper matching.</li>
+            <li>Demo login, history, tracker, notifications and alert preferences live in your browser (localStorage), not a server database.</li>
+            <li>Email alerts are queued records only on this static site — real email needs a mail service; job watch checks the sample list here, live career-page fetching needs a server job.</li>
+            <li>Resume upload (.txt / .pdf) is read locally in your browser; some PDFs (scanned or embedded-font) can't be extracted client-side — then paste the text or use .txt.</li>
+            <li>Next: server-side PDF parsing, real accounts with a database, and semantic embeddings for deeper matching.</li>
           </ul>
         </div>
       </div>
@@ -440,6 +546,19 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
             <dt>Live API</dt><dd><a href="https://ai-resume-job-match-analyzer-89rv.onrender.com/docs" target="_blank" rel="noopener">ai-resume-job-match-analyzer-89rv.onrender.com/docs</a></dd>
             <dt>Signed in as</dt><dd id="profileUser">Demo user</dd>
           </dl>
+          <h4 class="sec">Email alerts &amp; job recommendations</h4>
+          <p style="color:var(--muted);line-height:1.65;margin:6px 0">When a job matches your resume skills at/above your minimum, you get an in-app notification and an email alert is queued — exactly like the card project. <b>Honest note:</b> this static site cannot send real email by itself, so alerts stay labelled <span class="badge queued">QUEUED</span> until a mail service is connected. Nothing is faked as “sent”.</p>
+          <div class="toggle-row"><div><b>Job alerts</b><span>Recommend matching jobs in Job Matches + notifications</span></div><label class="switch"><input type="checkbox" id="prefJobAlerts" checked><i></i></label></div>
+          <div class="toggle-row"><div><b>Email alerts</b><span>Queue an email alert when a job matches your resume</span></div><label class="switch"><input type="checkbox" id="prefEmailAlerts" checked><i></i></label></div>
+          <div class="form-grid" style="margin-top:14px">
+            <label>Alert email<input id="prefEmail" type="email" value="nishanthrayappan1@gmail.com"></label>
+            <label>Target role<input id="prefRole" value="React / Frontend / Full Stack Developer"></label>
+            <label>Location<input id="prefLocation" value="Chennai"></label>
+            <label>Minimum match %<input id="prefMin" type="number" min="0" max="100" value="70"></label>
+          </div>
+          <div class="actions"><button class="btn btn-primary btn-small" id="prefSaveBtn">Save alert preferences</button><span id="prefMsg" style="color:var(--muted);font-size:13.5px"></span></div>
+          <h4 class="sec">Queued email alerts</h4>
+          <div id="emailQueueList"></div>
           <div class="actions">
             <a class="btn btn-ghost btn-small" href="https://github.com/nishanth-r-dev/ai-resume-job-match-analyzer" target="_blank" rel="noopener">View GitHub repo</a>
             <button class="btn btn-danger btn-small" id="profileClearBtn">Clear saved history</button>
@@ -458,6 +577,14 @@ footer{padding:8px 26px 30px;color:var(--muted);font-size:13px;max-width:1180px;
 var API = "https://ai-resume-job-match-analyzer-89rv.onrender.com";
 var USER_KEY = "analyzer_user_v1";
 var HISTORY_KEY = "analyzer_history_v1";
+var NOTIF_KEY = "analyzer_notifications_v1";
+var TRACKER_KEY = "analyzer_applications_v1";
+var PREF_KEY = "analyzer_alert_prefs_v1";
+var EMAILQ_KEY = "analyzer_email_queue_v1";
+var WATCH_KEY = "analyzer_job_watch_v1";
+var TAILORED_KEY = "analyzer_tailored_v1";
+function loadJSON(key, fallback){ try{ var v=JSON.parse(localStorage.getItem(key)||"null"); return v==null?fallback:v; }catch(e){ return fallback; } }
+function saveJSON(key,v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
 
 var SAMPLE_RESUME = [
 "Nishanth R",
@@ -549,7 +676,7 @@ $("logoutBtn").addEventListener("click", logout);
 $("profileLogoutBtn").addEventListener("click", logout);
 
 /* ---------- Navigation ---------- */
-var TITLES = {dashboard:"Dashboard", analyzer:"Analyzer", history:"History", jobs:"Job Matches", how:"How It Works", profile:"Profile"};
+var TITLES = {dashboard:"Dashboard", analyzer:"Analyzer", history:"History", jobs:"Job Matches", tracker:"Application Tracker", notifications:"Notifications", how:"How It Works", profile:"Profile"};
 function gotoPage(page){
   var pages = document.querySelectorAll(".page");
   for(var i=0;i<pages.length;i++) pages[i].classList.remove("on");
@@ -573,36 +700,258 @@ $("hamburger").addEventListener("click", function(){
 });
 $("scrim").addEventListener("click", closeSidebar);
 
-/* ---------- Notifications ---------- */
-function notifications(){
-  var h = loadHistory(), items = [];
-  items.push({title:"Welcome to your workspace", body:"Run an analysis to see your match score, skill gap and ATS checks here."});
-  if(h.length){
-    var last = h[0];
-    items.push({title:"Latest match: " + last.score + "%", body:esc(last.verdict || "") + " · " + fmtDate(last.at)});
-    if(last.missing && last.missing.length){
-      items.push({title:"Skill gap to close", body:"Missing: " + esc(last.missing.join(", ")) + ". Add a skill only if you genuinely have it — otherwise learn it first."});
-    }
-  }
-  var best = bestJob();
-  if(best) items.push({title:"Sample job match: " + best.pct + "%", body:esc(best.job.title) + " · " + esc(best.job.location) + " (sample listing)"});
-  return items;
+/* ---------- Notifications (persisted) ---------- */
+function loadNotifs(){ var n=loadJSON(NOTIF_KEY,[]); return Array.isArray(n)?n:[]; }
+function pushNotification(type,title,body){
+  var n=loadNotifs();
+  n.unshift({id:Date.now()+Math.random(), type:type, title:title, body:body, read:false, at:Date.now()});
+  saveJSON(NOTIF_KEY, n.slice(0,100));
+  renderBell(); renderNotifications();
 }
+function unreadCount(){ return loadNotifs().filter(function(n){return !n.read;}).length; }
+function notifIcon(t){ return t==="skill_gap"?"🎯":(t==="job_match"?"💼":(t==="email_alert"?"✉️":(t==="application"?"✓":"🔔"))); }
 function renderBell(){
-  var items = notifications();
-  $("bellCount").textContent = items.length;
-  $("bellCount").classList.toggle("hidden", items.length === 0);
-  $("bellItems").innerHTML = items.map(function(n){
-    return '<div class="bell-item"><b>' + esc(n.title) + '</b><br>' + n.body + '</div>';
-  }).join("");
+  var items=loadNotifs(), unread=unreadCount();
+  $("bellCount").textContent=unread;
+  $("bellCount").classList.toggle("hidden", unread===0);
+  var nav=$("navNotifCount"); if(nav) nav.textContent=unread;
+  $("bellItems").innerHTML = items.length ? items.slice(0,6).map(function(n){
+    return '<div class="bell-item'+(n.read?"":" unread")+'"><b>'+notifIcon(n.type)+' '+esc(n.title)+'</b><br>'+esc(n.body)+'<br><span style="color:var(--muted);font-size:12px">'+fmtDate(n.at)+'</span></div>';
+  }).join("") : '<div class="bell-item">No notifications yet. Run an analysis or Job Watch.</div>';
+}
+function renderNotifications(){
+  var box=$("notifList"); if(!box) return;
+  var items=loadNotifs();
+  box.innerHTML = items.length ? items.map(function(n){
+    return '<div class="notif-item'+(n.read?"":" unread")+'"><div class="notif-ico">'+notifIcon(n.type)+'</div><div style="flex:1"><b>'+esc(n.title)+'</b>'+(n.read?"":' <span class="badge">NEW</span>')+'<div style="color:#334155;font-size:14px;line-height:1.6">'+esc(n.body)+'</div><div style="color:var(--muted);font-size:12.5px">'+fmtDate(n.at)+'</div></div></div>';
+  }).join("") : '<div class="empty"><b>No notifications yet.</b><br>Analyze a resume or run Job Watch — skill-gap and job-match alerts will appear here.</div>';
+  renderBellCountOnly();
+}
+function renderBellCountOnly(){
+  var unread=unreadCount();
+  $("bellCount").textContent=unread;
+  $("bellCount").classList.toggle("hidden", unread===0);
+  var nav=$("navNotifCount"); if(nav) nav.textContent=unread;
 }
 $("bellBtn").addEventListener("click", function(ev){
-  ev.stopPropagation();
-  renderBell();
-  $("bellPanel").classList.toggle("on");
+  ev.stopPropagation(); renderBell(); $("bellPanel").classList.toggle("on");
 });
 document.addEventListener("click", function(ev){
   if(!$("bellPanel").contains(ev.target)) $("bellPanel").classList.remove("on");
+});
+$("bellViewAll").addEventListener("click", function(){ $("bellPanel").classList.remove("on"); gotoPage("notifications"); });
+$("markReadBtn").addEventListener("click", function(){
+  saveJSON(NOTIF_KEY, loadNotifs().map(function(n){ n.read=true; return n; }));
+  renderNotifications(); renderBell();
+});
+$("clearNotifBtn").addEventListener("click", function(){ saveJSON(NOTIF_KEY,[]); renderNotifications(); renderBell(); });
+
+/* ---------- Alert prefs + email queue ---------- */
+function loadPrefs(){
+  var d={jobAlerts:true,emailAlerts:true,email:"nishanthrayappan1@gmail.com",role:"React / Frontend / Full Stack Developer",location:"Chennai",min:70};
+  var p=loadJSON(PREF_KEY,d); return Object.assign(d,p||{});
+}
+function applyPrefsToForm(){
+  var p=loadPrefs();
+  $("prefJobAlerts").checked=!!p.jobAlerts; $("prefEmailAlerts").checked=!!p.emailAlerts;
+  $("prefEmail").value=p.email; $("prefRole").value=p.role; $("prefLocation").value=p.location; $("prefMin").value=p.min;
+}
+$("prefSaveBtn").addEventListener("click", function(){
+  var p={jobAlerts:$("prefJobAlerts").checked,emailAlerts:$("prefEmailAlerts").checked,
+    email:$("prefEmail").value.trim()||"nishanthrayappan1@gmail.com",role:$("prefRole").value.trim(),
+    location:$("prefLocation").value.trim()||"Chennai",min:Math.max(0,Math.min(100,Number($("prefMin").value)||70))};
+  saveJSON(PREF_KEY,p);
+  $("prefMsg").textContent="Saved ✓ — job alerts "+(p.jobAlerts?"on":"off")+", email alerts "+(p.emailAlerts?"on":"off")+", minimum "+p.min+"% in "+p.location+".";
+  pushNotification("email_alert","Alert preferences saved","Job alerts "+(p.jobAlerts?"on":"off")+", email alerts "+(p.emailAlerts?"on":"off")+" for "+p.role+" in "+p.location+" at "+p.min+"%+ match.");
+  renderEmailQueue();
+});
+function loadEmailQueue(){ var q=loadJSON(EMAILQ_KEY,[]); return Array.isArray(q)?q:[]; }
+function queueEmailAlert(job,pct){
+  var p=loadPrefs(); if(!p.emailAlerts || pct < p.min) return false;
+  var q=loadEmailQueue();
+  var key=(job.title+"|"+job.company).toLowerCase();
+  if(q.some(function(e){ return e.key===key; })) return false;
+  q.unshift({id:Date.now()+Math.random(),key:key,title:job.title,company:job.company,location:job.location,match:pct,email:p.email,status:"queued",at:Date.now()});
+  saveJSON(EMAILQ_KEY,q.slice(0,50));
+  pushNotification("email_alert","Email alert queued: "+pct+"% match",job.title+" at "+job.company+" ("+job.location+") matches your resume "+pct+"%. Email to "+p.email+" is QUEUED — connect a mail service to send it for real.");
+  renderEmailQueue(); return true;
+}
+function renderEmailQueue(){
+  var box=$("emailQueueList"); if(!box) return;
+  var q=loadEmailQueue();
+  box.innerHTML=q.length ? q.map(function(e){
+    return '<div class="row-item"><div class="score-pill '+scoreClass(e.match)+'">'+e.match+'%</div><div class="row-main"><b>'+esc(e.title)+' · '+esc(e.company)+'</b><span>'+esc(e.location)+' · to '+esc(e.email)+' · '+fmtDate(e.at)+'</span></div><span class="badge queued">QUEUED</span></div>';
+  }).join("") : '<div class="empty"><b>No queued email alerts yet.</b><br>Run Job Watch or save preferences — matching jobs at/above your minimum will queue an email alert here.</div>';
+}
+
+/* ---------- Application Tracker ---------- */
+function loadApps(){ var a=loadJSON(TRACKER_KEY,[]); return Array.isArray(a)?a:[]; }
+function markApplied(job,pct){
+  var apps=loadApps();
+  var key=(job.title+"|"+job.company).toLowerCase();
+  if(apps.some(function(a){ return a.key===key; })){ gotoPage("tracker"); return; }
+  apps.unshift({id:Date.now(),key:key,title:job.title,company:job.company,location:job.location,match:pct,appliedAt:Date.now(),status:"Applied",notes:""});
+  saveJSON(TRACKER_KEY,apps);
+  pushNotification("application","Marked as applied: "+job.title,job.company+" · "+job.location+" · "+pct+"% match resume sent. Track it in Application Tracker.");
+  renderTracker(); gotoPage("tracker");
+}
+function renderTracker(){
+  var apps=loadApps();
+  $("trkTotal").textContent=apps.length;
+  $("trkShort").textContent=apps.filter(function(a){return a.status==="Shortlisted";}).length;
+  $("trkInterview").textContent=apps.filter(function(a){return a.status==="Interview";}).length;
+  $("trkOffer").textContent=apps.filter(function(a){return a.status==="Offer";}).length;
+  var statuses=["Applied","Shortlisted","Interview","Rejected","Offer"];
+  $("trackerList").innerHTML=apps.length ? apps.map(function(a){
+    return '<div class="row-item"><div class="score-pill '+scoreClass(a.match)+'">'+a.match+'%</div>'+
+    '<div class="row-main"><b>'+esc(a.title)+' · '+esc(a.company)+'</b><span>'+esc(a.location)+' · Applied '+fmtDate(a.appliedAt)+' · Match '+a.match+'%</span></div>'+
+    '<select class="status-sel" data-status="'+a.id+'">'+statuses.map(function(st){return '<option'+(st===a.status?" selected":"")+'>'+st+'</option>';}).join("")+'</select>'+
+    '<button class="btn btn-danger btn-small" data-trkdel="'+a.id+'">Delete</button></div>';
+  }).join("") : '<div class="empty"><b>No applications tracked yet.</b><br>Go to Job Matches and tap “Mark as applied” — your proof record will appear here.</div>';
+  $("trackerList").querySelectorAll("[data-status]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var apps2=loadApps().map(function(a){ if(String(a.id)===sel.getAttribute("data-status")) a.status=sel.value; return a; });
+      saveJSON(TRACKER_KEY,apps2); renderTracker();
+    });
+  });
+  $("trackerList").querySelectorAll("[data-trkdel]").forEach(function(b){
+    b.addEventListener("click",function(){
+      saveJSON(TRACKER_KEY, loadApps().filter(function(a){return String(a.id)!==b.getAttribute("data-trkdel");}));
+      renderTracker();
+    });
+  });
+}
+
+/* ---------- Daily Job Watch ---------- */
+function loadWatch(){
+  var d={on:true,roles:"React, Frontend, Full Stack, Java",location:"Chennai",min:70,lastRun:null,found:0};
+  return Object.assign(d, loadJSON(WATCH_KEY,d)||{});
+}
+function applyWatchToForm(){
+  var w=loadWatch();
+  $("watchOn").checked=!!w.on; $("watchRoles").value=w.roles; $("watchLocation").value=w.location; $("watchMin").value=w.min;
+  $("watchStatus").textContent=(w.on?"On":"Off")+" · "+w.location+" · "+w.min+"%+ match";
+  $("watchMeta").textContent="Last run: "+(w.lastRun?fmtDate(w.lastRun)+" · "+w.found+" matching job(s) found":"never")+" · Next run: tomorrow 8:00 AM IST (when server scheduling is connected)";
+}
+function saveWatchFromForm(){
+  var w=loadWatch();
+  w.on=$("watchOn").checked; w.roles=$("watchRoles").value.trim(); w.location=$("watchLocation").value.trim()||"Chennai";
+  w.min=Math.max(0,Math.min(100,Number($("watchMin").value)||70));
+  saveJSON(WATCH_KEY,w); applyWatchToForm(); return w;
+}
+$("watchSaveBtn").addEventListener("click",function(){
+  var w=saveWatchFromForm();
+  $("watchMsg").textContent="Saved ✓ — Daily Job Watch "+(w.on?"ON":"OFF")+" for "+w.roles+" in "+w.location+" at "+w.min+"%+.";
+});
+$("watchRunBtn").addEventListener("click",function(){
+  var w=saveWatchFromForm();
+  if(!w.on){ $("watchMsg").textContent="Job Watch is OFF — turn it on and save, then run again."; return; }
+  var prefs=loadPrefs(), found=0, queued=0;
+  SAMPLE_JOBS.forEach(function(job){
+    var m=jobMatch(job);
+    if(m.pct>=w.min){
+      found++;
+      if(prefs.jobAlerts) pushNotification("job_match","Job recommendation: "+m.pct+"% match",job.title+" at "+job.company+" · "+job.location+" · Gap "+(100-m.pct)+"%"+(m.missing.length?" · Missing: "+m.missing.join(", "):"")+" (sample listing)");
+      if(queueEmailAlert(job,m.pct)) queued++;
+    }
+  });
+  w.lastRun=Date.now(); w.found=found; saveJSON(WATCH_KEY,w); applyWatchToForm();
+  $("watchMsg").textContent="Job watch complete ✓ — "+found+" job(s) at "+w.min+"%+ match, "+queued+" new email alert(s) queued. Check 🔔 Notifications.";
+  renderJobs();
+});
+
+/* ---------- Resume editor / Improve match ---------- */
+var editorJob=null, editorIdx=null;
+function localSkillScore(text,skills){
+  var low=" "+text.toLowerCase()+" ";
+  var matched=[],missing=[];
+  skills.forEach(function(sk){
+    var key=sk.toLowerCase();
+    var aliases=[key,key.replace(".js",""),key.replace(" ","")];
+    var hit=aliases.some(function(a){ return a && low.indexOf(a)>=0; });
+    (hit?matched:missing).push(sk);
+  });
+  var pct=skills.length?Math.round(matched.length/skills.length*100):0;
+  return {pct:pct,matched:matched,missing:missing};
+}
+function refreshEditor(){
+  if(!editorJob) return;
+  var text=$("editorText").value;
+  var r=localSkillScore(text,editorJob.skills);
+  $("editorScore").textContent=r.pct+"%";
+  $("editorGap").textContent=(100-r.pct)+"%";
+  $("editorMissingCount").textContent=r.missing.length;
+  $("editorCount").textContent=wordCount(text)+" words";
+  var per=r.missing.length?Math.round((100-r.pct)/r.missing.length*10)/10:0;
+  $("editorMissing").innerHTML=r.missing.length? '<div class="chips">'+r.missing.map(function(sk){
+    return '<button class="chip miss" data-insert="'+esc(sk)+'" title="Insert honest line">✕ '+esc(sk)+' (+'+per+'%) — insert line</button>';
+  }).join("")+'</div>' : '<p style="color:var(--ok);font-weight:700">No missing skills — great coverage. Download your tailored resume and apply.</p>';
+  $("editorMissing").querySelectorAll("[data-insert]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var sk=b.getAttribute("data-insert");
+      $("editorText").value=$("editorText").value.replace(/\s+$/,"")+"\n- "+sk+": hands-on experience building and shipping features with "+sk+" (edit this line to describe your real work).";
+      refreshEditor();
+      $("editorMsg").textContent="Inserted "+sk+" line — edit it to describe your genuine experience, then re-score.";
+    });
+  });
+  return r;
+}
+function openEditor(idx){
+  editorIdx=idx; editorJob=SAMPLE_JOBS[idx];
+  var saved=loadJSON(TAILORED_KEY,{})[editorJob.title+"|"+editorJob.company];
+  $("editorText").value=saved||SAMPLE_RESUME;
+  var m=jobMatch(editorJob);
+  $("editorTitle").textContent="Improve match & edit resume — "+editorJob.title;
+  $("editorMeta").innerHTML=esc(editorJob.company)+" · "+esc(editorJob.location)+" · Starting match <b>"+m.pct+"%</b> · Gap to 100%: <b>"+(100-m.pct)+"%</b>. Edit below — the local score updates live as you add genuine skills.";
+  $("editorCard").style.display="block";
+  $("editorMsg").textContent=saved?"Loaded your saved tailored copy for this job.":"Loaded your master resume — edits here make a tailored copy, your master stays safe.";
+  refreshEditor();
+  $("editorCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("editorText").addEventListener("input",refreshEditor);
+$("editorSaveBtn").addEventListener("click",function(){
+  if(!editorJob) return;
+  var all=loadJSON(TAILORED_KEY,{}); all[editorJob.title+"|"+editorJob.company]=$("editorText").value; saveJSON(TAILORED_KEY,all);
+  var r=refreshEditor();
+  $("editorMsg").textContent="Saved tailored copy ✓ for "+editorJob.title+" at "+editorJob.company+" ("+r.pct+"% local score).";
+});
+function downloadFile(name,content,type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type})); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+$("editorTxtBtn").addEventListener("click",function(){
+  if(!editorJob) return;
+  downloadFile("Nishanth_R_"+editorJob.company.replace(/[^A-Za-z0-9]+/g,"_")+"_"+editorJob.title.replace(/[^A-Za-z0-9]+/g,"_")+".txt",$("editorText").value,"text/plain");
+  $("editorMsg").textContent="Tailored resume downloaded as .txt ✓ — upload it on the company career page.";
+});
+$("editorPdfBtn").addEventListener("click",function(){
+  if(!editorJob) return;
+  var w=window.open("","_blank");
+  if(!w){ $("editorMsg").textContent="Popup blocked — allow popups, or download the .txt version."; return; }
+  w.document.write("<html><head><title>Nishanth_R_Resume</title><style>body{font-family:Arial,sans-serif;padding:40px;line-height:1.6;color:#111}pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px}</style></head><body><pre>"+esc($("editorText").value)+"</pre><script>window.onload=function(){window.print();}<\/script></body></html>");
+  w.document.close();
+  $("editorMsg").textContent="Print dialog opened — choose “Save as PDF” to download your tailored resume PDF.";
+});
+$("editorApplyBtn").addEventListener("click",function(){
+  if(!editorJob) return;
+  var r=refreshEditor(); markApplied(editorJob,r.pct);
+});
+$("editorRescoreBtn").addEventListener("click",function(){
+  if(!editorJob) return;
+  var btn=$("editorRescoreBtn"); btn.disabled=true; btn.textContent="Scoring…";
+  $("editorMsg").textContent="Sending tailored resume to the live Python backend…";
+  var jd=editorJob.title+" - "+editorJob.location+", "+editorJob.exp+" experience.\nRequired skills: "+editorJob.skills.join(", ")+".";
+  fetch(API+"/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume_text:$("editorText").value,job_description:jd})})
+  .then(function(res){ if(!res.ok) throw new Error("Backend "+res.status); return res.json(); })
+  .then(function(d){
+    $("editorScore").textContent=d.match_score+"%";
+    $("editorGap").textContent=(100-d.match_score)+"%";
+    $("editorMsg").textContent="Live backend score: "+d.match_score+"% match ("+(d.verdict||"")+") · Missing: "+((d.missing_skills||[]).join(", ")||"none")+".";
+    if(d.missing_skills&&d.missing_skills.length) pushNotification("skill_gap","Skill gap: "+d.match_score+"% for "+editorJob.title,"Missing: "+d.missing_skills.join(", ")+". Improve your tailored resume, then apply.");
+  }).catch(function(e){ $("editorMsg").textContent="Backend waking up ("+e.message+") — local score above still works. Try again in a few seconds."; })
+  .then(function(){ btn.disabled=false; btn.textContent="Re-score with live backend"; });
 });
 
 /* ---------- Dashboard / History ---------- */
@@ -710,7 +1059,9 @@ function renderJobs(){
         m.matched.map(function(s){ return '<span class="chip ok">✓ ' + esc(s) + '</span>'; }).join("") +
         m.missing.map(function(s){ return '<span class="chip miss">✕ ' + esc(s) + '</span>'; }).join("") +
       '</div>' +
-      '<div class="actions"><button class="btn btn-ghost btn-small" data-job="' + idx + '">Analyze my resume for this role</button></div>' +
+      '<div class="actions"><button class="btn btn-primary btn-small" data-improve="' + idx + '">Improve match &amp; edit resume</button>' +
+      '<button class="btn btn-ghost btn-small" data-job="' + idx + '">Analyze my resume for this role</button>' +
+      '<button class="btn btn-ghost btn-small" data-apply="' + idx + '">Mark as applied</button></div>' +
       '</div>';
   }).join("");
   $("jobGrid").querySelectorAll("[data-job]").forEach(function(b){
@@ -745,8 +1096,149 @@ $("sampleBtn").addEventListener("click", function(){
 });
 $("clearBtn").addEventListener("click", function(){
   $("resumeText").value = ""; $("jdText").value = "";
+  $("resumeFile").value = ""; $("jdFile").value = "";
+  setFileStatus("resumeFileStatus", ".txt works best. PDF is read locally in your browser — if its text can't be extracted, paste the text instead. Your file is not uploaded to a server.");
+  setFileStatus("jdFileStatus", "Optional — or just paste the job description above.");
   $("result").style.display = "none";
   updateCounts(); setStatus("");
+});
+
+
+/* ---------- File upload (resume .txt/.pdf, JD .txt) ---------- */
+function setFileStatus(id, msg, cls){
+  var el = $(id);
+  el.textContent = msg;
+  el.className = "file-status" + (cls ? " " + cls : "");
+}
+function readAsText(file){
+  if(file.text) return file.text();
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result || "")); };
+    r.onerror = function(){ reject(r.error || new Error("read failed")); };
+    r.readAsText(file);
+  });
+}
+function pdfStringToText(raw){
+  // Extract text-showing strings: ( ... ) Tj and [ ( ... ) -10 ( ... ) ] TJ
+  var out = [], m;
+  var re = /\((?:\\.|[^()\\])*\)\s*(?:Tj|'|")|\[(?:[^\]])*\]\s*TJ/g;
+  while((m = re.exec(raw)) !== null){
+    var chunk = m[0], parts = [], pm;
+    var pre = /\((?:\\.|[^()\\])*\)/g;
+    while((pm = pre.exec(chunk)) !== null){
+      var t = pm[0].slice(1, -1)
+        .replace(/\\n/g, "\n").replace(/\\r/g, "\n").replace(/\\t/g, " ")
+        .replace(/\\([()\\])/g, "$1")
+        .replace(/\\[0-7]{1,3}/g, " ");
+      parts.push(t);
+    }
+    if(parts.length) out.push(parts.join(""));
+  }
+  return out.join("\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+function tryDecompress(bytes){
+  if(typeof DecompressionStream === "undefined") return Promise.reject(new Error("no decompression"));
+  var formats = ["deflate", "deflate-raw"];
+  function attempt(i){
+    if(i >= formats.length) return Promise.reject(new Error("decompress failed"));
+    try{
+      var ds = new DecompressionStream(formats[i]);
+      var stream = new Blob([bytes]).stream().pipeThrough(ds);
+      return new Response(stream).arrayBuffer().then(function(buf){
+        return new TextDecoder("latin1").decode(buf);
+      }).catch(function(){ return attempt(i + 1); });
+    }catch(e){ return attempt(i + 1); }
+  }
+  return attempt(0);
+}
+function extractPdfText(file){
+  return file.arrayBuffer().then(function(buf){
+    var bytes = new Uint8Array(buf);
+    var raw = new TextDecoder("latin1").decode(bytes);
+    var direct = pdfStringToText(raw);
+    // Collect stream...endstream blocks (usually FlateDecode-compressed)
+    var streams = [], idx = 0;
+    while(true){
+      var sIdx = raw.indexOf("stream", idx);
+      if(sIdx < 0) break;
+      var start = sIdx + 6;
+      if(raw[start] === "\r") start++;
+      if(raw[start] === "\n") start++;
+      var eIdx = raw.indexOf("endstream", start);
+      if(eIdx < 0) break;
+      var end = eIdx;
+      while(end > start && (raw[end-1] === "\n" || raw[end-1] === "\r")) end--;
+      if(end > start) streams.push(bytes.slice(start, end));
+      idx = eIdx + 9;
+    }
+    if(!streams.length) return direct;
+    return Promise.all(streams.map(function(st){
+      return tryDecompress(st).then(function(text){ return pdfStringToText(text); })
+        .catch(function(){ return ""; });
+    })).then(function(parts){
+      var joined = parts.filter(Boolean).join("\n").trim();
+      return joined.length > direct.length ? joined : direct;
+    });
+  });
+}
+function looksLikeText(t){
+  if(!t || t.trim().length < 40) return false;
+  var printable = t.replace(/[^\x20-\x7E\n\r\t]/g, "").length;
+  return printable / t.length > 0.85 && /[A-Za-z]{3,}/.test(t);
+}
+function handleUpload(file, targetId, statusId, allowPdf){
+  if(!file) return;
+  var name = file.name || "file";
+  var isPdf = /\.pdf$/i.test(name) || file.type === "application/pdf";
+  var isTxt = /\.txt$/i.test(name) || file.type === "text/plain" || file.type === "";
+  if(isPdf && !allowPdf){
+    setFileStatus(statusId, "PDF isn't supported here — please upload a .txt file or paste the text.", "err");
+    return;
+  }
+  if(!isPdf && !isTxt){
+    setFileStatus(statusId, "Unsupported file type. Please upload " + (allowPdf ? "a .txt or .pdf file" : "a .txt file") + ", or paste the text.", "err");
+    return;
+  }
+  if(file.size > 5 * 1024 * 1024){
+    setFileStatus(statusId, "That file is over 5 MB — please use a smaller file or paste the text.", "err");
+    return;
+  }
+  setFileStatus(statusId, "Reading " + name + " locally in your browser…");
+  var job = isPdf ? extractPdfText(file) : readAsText(file);
+  job.then(function(text){
+    if(!looksLikeText(text)){
+      setFileStatus(statusId, isPdf
+        ? "Couldn't extract readable text from " + name + " in the browser (it may be scanned or use embedded fonts). Please paste your resume text above, or upload a .txt version — .txt always works."
+        : "That file didn't contain readable text. Please paste the text above instead.", "err");
+      return;
+    }
+    $(targetId).value = text.trim();
+    updateCounts();
+    setFileStatus(statusId, "✓ Loaded " + name + " (" + wordCount(text) + " words). Check the text above, then tap Analyze match.", "ok");
+    setStatus("");
+  }).catch(function(){
+    setFileStatus(statusId, "Couldn't read " + name + ". Please paste the text above, or upload a .txt version.", "err");
+  });
+}
+$("resumeFile").addEventListener("change", function(ev){
+  handleUpload(ev.target.files && ev.target.files[0], "resumeText", "resumeFileStatus", true);
+});
+$("jdFile").addEventListener("change", function(ev){
+  handleUpload(ev.target.files && ev.target.files[0], "jdText", "jdFileStatus", false);
+});
+[["resumeText","resumeFileStatus",true],["jdText","jdFileStatus",false]].forEach(function(cfg){
+  var ta = $(cfg[0]);
+  ["dragenter","dragover"].forEach(function(evName){
+    ta.addEventListener(evName, function(ev){ ev.preventDefault(); ta.classList.add("dragover"); });
+  });
+  ["dragleave","drop"].forEach(function(evName){
+    ta.addEventListener(evName, function(ev){ ev.preventDefault(); ta.classList.remove("dragover"); });
+  });
+  ta.addEventListener("drop", function(ev){
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if(f) handleUpload(f, cfg[0], cfg[1], cfg[2]);
+  });
 });
 
 function chips(list, cls, emptyText){
@@ -835,6 +1327,11 @@ $("analyzeBtn").addEventListener("click", function(){
     box.innerHTML = resultHtml(entry);
     box.style.display = "block";
     setStatus("Done — " + entry.score + "% match. Saved to History and Dashboard.");
+    if(entry.missing && entry.missing.length){
+      pushNotification("skill_gap","Skill gap to close: "+entry.score+"% match","Missing skills: "+entry.missing.join(", ")+". Gap to 100% is "+(100-entry.score)+"%. Add a skill only if you genuinely have it — otherwise learn it first, then improve your resume in Job Matches.");
+    } else {
+      pushNotification("job_match","Great match: "+entry.score+"%","Your resume covers this job's skills. Tailor your summary, download the resume, mark as applied in the tracker, and apply on the career page.");
+    }
     refreshAll();
     box.scrollIntoView({behavior:"smooth", block:"start"});
   }).catch(function(err){
@@ -863,6 +1360,11 @@ function refreshAll(){
   renderDashboard();
   renderHistory();
   renderJobs();
+  renderTracker();
+  renderNotifications();
+  renderEmailQueue();
+  applyPrefsToForm();
+  applyWatchToForm();
   renderBell();
 }
 updateCounts();
