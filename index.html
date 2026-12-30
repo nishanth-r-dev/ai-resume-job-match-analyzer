@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume-Job Match Analyzer — Nishanth R</title>
+<meta name="description" content="Full-stack AI Resume-Job Match Analyzer by Nishanth R. React-style frontend calling a live Python FastAPI + scikit-learn TF-IDF backend.">
+<style>
+  :root{--bg:#0f172a;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--accent:#2563eb;--accent2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--line:#e2e8f0;--soft:#f1f5f9}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0f172a,#1e293b 320px,#f8fafc 320px);color:var(--ink)}
+  header{max-width:1100px;margin:0 auto;padding:36px 20px 24px;color:#fff}
+  .badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:13px}
+  h1{margin:14px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.1} header p{color:#cbd5e1;max-width:760px;line-height:1.6;margin:0}
+  .links{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}.links a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:999px;font-size:14px}.links a:hover{background:rgba(255,255,255,.12)}
+  main{max-width:1100px;margin:0 auto;padding:0 20px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px rgba(15,23,42,.12);padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+  label{font-weight:700;display:block;margin-bottom:8px} textarea{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;background:#fff}
+  textarea:focus{outline:2px solid #bfdbfe;border-color:var(--accent)}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  button{border:0;cursor:pointer;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px}
+  .primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}.primary:disabled{opacity:.6;cursor:wait}
+  .ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+  #status{margin-top:14px;color:var(--muted);min-height:22px;line-height:1.5}
+  #result{margin-top:22px;display:none}
+  .scorewrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .score{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 0deg,#e2e8f0 0deg);flex:0 0 auto}
+  .scoreinner{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .scoreinner b{font-size:34px}.scoreinner span{font-size:12px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.chip{padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600}
+  .ok{background:#dcfce7;color:#166534}.miss{background:#fee2e2;color:#991b1b}.extra{background:#e0e7ff;color:#3730a3}
+  h2{margin:0 0 6px} h3{margin:20px 0 6px} ul{margin:6px 0;padding-left:20px;line-height:1.65;color:#334155}
+  .ats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+  .ats div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+  .pass{color:var(--ok);font-weight:800}.fail{color:var(--bad);font-weight:800}
+  .how{margin-top:22px}.how ol{line-height:1.75;color:#334155;padding-left:20px}
+  footer{max-width:1100px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;line-height:1.6}
+  code{background:var(--soft);padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Full-Stack AI Project · Live Backend</span>
+  <h1>AI Resume–Job Match Analyzer</h1>
+  <p>Built by <strong>Nishanth R</strong> (Chennai) — paste a resume and a job description to get a match score, matched &amp; missing skills, ATS checks and improvement suggestions. The analysis runs on a live Python FastAPI backend using scikit-learn TF-IDF + cosine similarity.</p>
+  <div class="links">
+    <a href="https://github.com/nishanth-r-dev/ai-resume-job-match-analyzer" target="_blank" rel="noopener">GitHub Repo</a>
+    <a href="https://ai-resume-job-match-analyzer-89rv.onrender.com/docs" target="_blank" rel="noopener">Live API Docs</a>
+    <a href="https://ai-resume-job-match-analyzer-89rv.onrender.com/health" target="_blank" rel="noopener">Backend Health</a>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-label="Analyzer">
+    <div class="grid">
+      <div>
+        <label for="resume">Your Resume</label>
+        <textarea id="resume" placeholder="Paste your resume text here..."></textarea>
+      </div>
+      <div>
+        <label for="job">Job Description</label>
+        <textarea id="job" placeholder="Paste the job description here..."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="analyzeBtn" type="button">Analyze Match</button>
+      <button class="ghost" id="sampleBtn" type="button">Load Sample (My Resume)</button>
+      <button class="ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <div id="result">
+      <div class="scorewrap">
+        <div class="score" id="scoreRing"><div class="scoreinner"><div><b id="scoreVal">0%</b><br><span>MATCH</span></div></div></div>
+        <div>
+          <h2 id="verdict"></h2>
+          <p id="meta" style="color:var(--muted);margin:0;line-height:1.6"></p>
+        </div>
+      </div>
+      <h3>Matched Skills</h3><div class="chips" id="matched"></div>
+      <h3>Missing Skills (Skill Gap)</h3><div class="chips" id="missing"></div>
+      <h3>Extra Skills in Resume</h3><div class="chips" id="extra"></div>
+      <h3>Suggestions</h3><ul id="suggestions"></ul>
+      <h3>ATS Checks</h3><div class="ats" id="ats"></div>
+    </div>
+  </section>
+
+  <section class="card how" aria-label="How it works">
+    <h2>How It Works</h2>
+    <ol>
+      <li><strong>Frontend</strong> (this page) sends resume + job description to the backend API.</li>
+      <li><strong>Python FastAPI backend</strong> tokenizes text, removes English stopwords, and weights words with <strong>TF-IDF</strong> (scikit-learn).</li>
+      <li><strong>Cosine similarity</strong> measures how close the resume and job description are.</li>
+      <li>A skills dictionary extracts matched / missing skills; final score = <code>60% skill coverage + 40% cosine similarity</code>.</li>
+      <li>ATS checks verify email, phone, skills, experience, projects and education sections.</li>
+    </ol>
+    <p style="color:var(--muted);line-height:1.6">Tech: HTML/CSS/JavaScript frontend · Python · FastAPI · scikit-learn · TF-IDF · Cosine Similarity · Render (backend) · GitHub</p>
+  </section>
+</main>
+<footer>Backend note: hosted on Render free tier — the first request after idle time can take 30–60 seconds to wake up. Please wait if analysis feels slow the first time.</footer>
+
+<script>
+const API = "https://ai-resume-job-match-analyzer-89rv.onrender.com";
+const $ = id => document.getElementById(id);
+
+const SAMPLE_RESUME = `Nishanth R
+Full Stack Developer | React.js | Node.js
+Chennai, Tamil Nadu | nishanthrayappan1@gmail.com | +91 6381484590
+LinkedIn: linkedin.com/in/nishanth-rayappan-31a2a3339
+GitHub: github.com/nishanth-r-dev
+
+Summary
+Full Stack Developer with 9 months of hands-on experience building web applications with React.js, Next.js, TypeScript, Node.js, Express.js, REST APIs, PostgreSQL and MongoDB. B.Tech in Artificial Intelligence and Data Science (2025). Immediate joiner based in Chennai.
+
+Skills
+JavaScript, TypeScript, Java, SQL, React.js, Next.js, Redux Toolkit, Tailwind CSS, HTML5, CSS3, Node.js, Express.js, REST APIs, JWT Authentication, PostgreSQL, MongoDB, Git, GitHub, Postman, Vercel, Railway, Docker basics, AWS fundamentals
+
+Experience
+Software Engineer Trainee - React / Full Stack
+QuikOne Itech Pvt Ltd (Client: Openwave Computing Services) | Jan 2026 - Oct 2026
+Built responsive React.js, Next.js and TypeScript user interfaces with Tailwind CSS. Developed Node.js and Express.js REST APIs with JWT authentication and role-based access. Worked with PostgreSQL and MongoDB databases, Git and GitHub in a team environment.
+
+Projects
+AI Resume-Job Match Analyzer - Full-stack SaaS project with login, dashboard, notifications, job matching, application tracker and PDF resume download. Built with React, server APIs, SQL database, NLP tokenization, TF-IDF and cosine similarity, plus a Python FastAPI backend using scikit-learn deployed live on Render.
+CRM Web Application - Deployed role-based CRM for leads, sales, properties, allocations and bookings.
+Learning Management System - Course, class, cart, intake, search and filter features.
+
+Education
+B.Tech in Artificial Intelligence and Data Science, 2025, CGPA 7.23`;
+
+const SAMPLE_JOB = `Frontend / Full Stack Developer - Chennai (On-site)
+We are looking for a developer with 0-2 years of experience.
+Required skills: React.js, TypeScript, JavaScript, HTML5, CSS3, Tailwind CSS, REST APIs, Git, GitHub.
+Good to have: Node.js, Express.js, PostgreSQL, Docker, AWS, Testing.
+You will build responsive web applications, integrate REST APIs, and work with backend developers in Chennai office.`;
+
+function chips(el, items, cls, emptyText){
+  el.innerHTML = "";
+  if(!items || !items.length){ el.innerHTML = '<span style="color:#64748b">'+emptyText+'</span>'; return; }
+  items.forEach(s=>{ const c=document.createElement("span"); c.className="chip "+cls; c.textContent=s; el.appendChild(c); });
+}
+
+$("sampleBtn").addEventListener("click", ()=>{
+  $("resume").value = SAMPLE_RESUME;
+  $("job").value = SAMPLE_JOB;
+  $("status").textContent = "Sample loaded: Nishanth's resume + a Chennai Full Stack job. Now click Analyze Match.";
+});
+$("clearBtn").addEventListener("click", ()=>{
+  $("resume").value=""; $("job").value=""; $("result").style.display="none"; $("status").textContent="";
+});
+
+async function fetchWithColdStart(url, options){
+  // Render free tier sleeps when idle; first call may take 30-60s.
+  const slowTimer = setTimeout(()=>{
+    $("status").textContent = "Backend is waking up (Render free tier cold start, up to ~60 seconds). Please wait...";
+  }, 4000);
+  try{
+    const res = await fetch(url, options);
+    clearTimeout(slowTimer);
+    return res;
+  }catch(e){ clearTimeout(slowTimer); throw e; }
+}
+
+$("analyzeBtn").addEventListener("click", async ()=>{
+  const resume_text = $("resume").value.trim();
+  const job_description = $("job").value.trim();
+  if(!resume_text || !job_description){
+    $("status").textContent = "Please paste both resume and job description (or click Load Sample).";
+    return;
+  }
+  const btn = $("analyzeBtn");
+  btn.disabled = true; btn.textContent = "Analyzing...";
+  $("status").textContent = "Sending to live Python backend ("+API+"/analyze) ...";
+  try{
+    const res = await fetchWithColdStart(API + "/analyze", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({resume_text, job_description})
+    });
+    if(!res.ok) throw new Error("Backend returned HTTP " + res.status);
+    const data = await res.json();
+    const score = Math.max(0, Math.min(100, data.match_score || 0));
+    $("scoreVal").textContent = score + "%";
+    $("scoreRing").style.background = "conic-gradient(#2563eb " + (score*3.6) + "deg, #e2e8f0 0deg)";
+    $("verdict").textContent = data.verdict || "Analysis complete";
+    $("meta").textContent = "Skill coverage: " + Math.round((data.skill_coverage||0)*100) + "% · Cosine similarity: " + (data.cosine_similarity ?? "-") + " · Gap to 100%: " + (100-score) + "%";
+    chips($("matched"), data.matched_skills, "ok", "No matched skills found.");
+    chips($("missing"), data.missing_skills, "miss", "No missing skills - great match!");
+    chips($("extra"), data.extra_skills, "extra", "No extra skills.");
+    const sug = $("suggestions"); sug.innerHTML="";
+    (data.suggestions && data.suggestions.length ? data.suggestions : ["No suggestions - resume already covers the job skills."])
+      .forEach(s=>{ const li=document.createElement("li"); li.textContent=s; sug.appendChild(li); });
+    const ats = $("ats"); ats.innerHTML="";
+    (data.ats_checks||[]).forEach(c=>{
+      const d=document.createElement("div");
+      d.innerHTML = '<span class="'+(c.passed?"pass":"fail")+'">'+(c.passed?"✓ PASS":"✗ FAIL")+'</span> ' ;
+      d.appendChild(document.createTextNode(c.check));
+      ats.appendChild(d);
+    });
+    $("result").style.display="block";
+    $("status").textContent = "Done. Result from live backend.";
+    $("result").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(err){
+    $("status").textContent = "Could not reach backend: " + err.message + ". Please wait a few seconds and try again (free server may be waking up).";
+  }finally{
+    btn.disabled=false; btn.textContent="Analyze Match";
+  }
+});
+
+// Wake backend early so Analyze feels faster
+fetch(API + "/health").catch(()=>{});
+</script>
+</body>
+</html>
